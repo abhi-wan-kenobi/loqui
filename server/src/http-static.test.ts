@@ -41,6 +41,12 @@ test("fingerprinted assets are immutable", async () => {
   assert.equal(r.headers["Cache-Control"], "public, max-age=31536000, immutable");
 });
 
+test("malformed percent encoding returns 400 instead of rejecting the request", async () => {
+  const r = await get(new StaticServer(webRoot()), "/bad%E0%A4%A");
+  assert.equal(r.handled, true);
+  assert.equal(r.status, 400);
+});
+
 test("index.html, the service worker and the SPA fallback are revalidated", async () => {
   const server = new StaticServer(webRoot());
   for (const p of ["/", "/sw.js", "/some/client/route"]) {

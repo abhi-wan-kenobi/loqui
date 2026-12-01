@@ -48,7 +48,13 @@ export class StaticServer {
   /** Serve a URL path; returns true if handled, false if the caller should 404. */
   async serve(urlPath: string, res: ServerResponse): Promise<boolean> {
     if (!this.root) return false;
-    const clean = decodeURIComponent(urlPath.split("?")[0] ?? "/");
+    let clean: string;
+    try {
+      clean = decodeURIComponent(urlPath.split("?")[0] ?? "/");
+    } catch {
+      res.writeHead(400).end("malformed URL path");
+      return true;
+    }
     let rel = clean.replace(/^\/+/, "");
     if (rel === "") rel = "index.html";
 
